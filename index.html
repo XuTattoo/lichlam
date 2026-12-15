@@ -202,41 +202,29 @@ function cellTime(text,base){
   return {start:a,end:b};
 }
 async function recognizeSchedule(){
-  const file=document.getElementById('photo').files[0];
-  const status=document.getElementById('ocrStatus'),out=document.getElementById('ocrResults'),actions=document.getElementById('ocrActions');
-  if(!file){alert('Bạn hãy chọn ảnh lịch làm trước.');return;}
-  if(!window.Tesseract){status.textContent='Không tải được thư viện nhận diện. Hãy kiểm tra kết nối Internet rồi tải lại trang.';return;}
-  status.textContent='Đang đọc ảnh, vui lòng chờ...';out.innerHTML='';actions.style.display='none';recognizedWorks=[];
-  try{
-    const result=await Tesseract.recognize(file,'vie+eng',{logger:m=>{if(m.status==='recognizing text')status.textContent='Đang nhận diện: '+Math.round((m.progress||0)*100)+'%';}});
-    const data=result.data, words=data.words||[], W=data.imageSize?.width||0, H=data.imageSize?.height||0;
-    const width=W||document.getElementById('preview').naturalWidth, height=H||document.getElementById('preview').naturalHeight;
-    const grouped={};
-    for(const w of words){
-      if(!w.text||!w.bbox)continue;
-      const cx=((w.bbox.x0+w.bbox.x1)/2)/width, cy=((w.bbox.y0+w.bbox.y1)/2)/height;
-      let ri=0,rd=99;scheduleRows.forEach((r,i)=>{const d=Math.abs(cy-r.y);if(d<rd){rd=d;ri=i;}});
-      if(rd>.019)continue;
-      let ci=0,cd=99;dayCenters.forEach((c,i)=>{const d=Math.abs(cx-c);if(d<cd){cd=d;ci=i;}});
-      if(Math.abs(cx-dayCenters[ci])>.065)continue;
-      const key=ri+'-'+ci;(grouped[key] ||= []).push(w.text);
-    }
-    const fullText=data.text||'';const startDate=getScheduleStart(fullText);
-    scheduleRows.forEach((r,ri)=>{
-      for(let di=0;di<7;di++){
-        const wordsInCell=grouped[ri+'-'+di]||[];const cell=wordsInCell.join(' ');
-        // Chuẩn hóa Trường/Trưởng về đúng tên người dùng đã xác nhận: TRƯỞNG.
-        if(!plainText(cell).includes('truong'))continue;
-        const branch=scheduleBranches[Math.floor(ri/3)];
-        const time=cellTime(cell,r);const hours=durationHours(time.start,time.end);
-        recognizedWorks.push({date:plusDays(startDate,di),shift:r.shift,start:time.start,end:time.end,standardHours:hours,actualHours:hours,lateMinutes:0,branch,employee:'Trưởng',sourceText:cell});
-      }
-    });
+ const file=document.getElementById('photo').files[0],status=document.getElementById('ocrStatus'),out=document.getElementById('ocrResults'),actions=document.getElementById('ocrActions');
+ if(!file){alert('Hãy chọn ảnh lịch làm.');return;}
+ if(!window.Tesseract){status.textContent='Không tải được thư viện OCR. Kiểm tra Internet.';return;}
+ const button=document.querySelector('button[onclick="recognizeSchedule()"]');button.disabled=true;out.innerHTML='';actions.style.display='none';recognizedWorks=[];let worker;
+ try{
+ status.textContent='Đang chuẩn bị ảnh và thư viện tiếng Việt...';
+ const img=await createImageBitmap(file),canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);const W=canvas.width,H=canvas.height,pixels=ctx.getImageData(0,0,W,H).data;
+ function lines(vertical){const n=vertical?W:H,m=vertical?H:W,arr=[];for(let i=0;i<n;i++){let count=0;for(let j=0;j<m;j++){let k=4*(vertical?j*W+i:i*W+j);if((pixels[k]+pixels[k+1]+pixels[k+2])/3<185)count++;}if(count/m>(vertical?.48:.65)){if(arr.length&&i-arr[arr.length-1]<3)arr[arr.length-1]=i;else arr.push(i);}}return arr;}
+ let xs=lines(true),ys=lines(false);const xgrid=xs.length===9?xs:null;
+ // Find three shift rows following each branch header, using detected horizontal grid.
+ let rows=[];if(ys.length>=26&&ys.length<=32){let gaps=ys.slice(1).map((v,i)=>v-ys[i]);let sorted=gaps.filter(v=>v>2).sort((a,b)=>a-b),med=sorted[Math.floor(sorted.length/2)];let bands=gaps.map((v,i)=>({top:ys[i],bottom:ys[i+1],h:v})).filter(v=>v.h>=med*.65&&v.h<=med*1.5);if(bands.length===21||bands.length===22){let offset=bands.length-20;for(let g=0;g<5;g++)for(let r=0;r<3;r++)rows.push(bands[offset+g*4+r+1]);}}
+ function crop(x,y,w,h,scale=4){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*scale))+24;c.height=Math.max(1,Math.round(h*scale))+24;let q=c.getContext('2d');q.fillStyle='white';q.fillRect(0,0,c.width,c.height);q.filter='grayscale(1) contrast(1.5)';q.drawImage(canvas,x,y,w,h,12,12,c.width-24,c.height-24);return c;}
+ worker=await Tesseract.createWorker('vie+eng',1);await worker.setParameters({tessedit_pageseg_mode:'6'});
+ const header=await worker.recognize(crop(0,0,W,H*.09,Math.max(2,1800/W)));let start=getScheduleStart(header.data.text);let dateInput=prompt('Xác nhận ngày thứ Hai của lịch (YYYY-MM-DD):',start);if(!dateInput||!/^\d{4}-\d{2}-\d{2}$/.test(dateInput)||!Number.isFinite(Date.parse(dateInput))||todayISOFrom(new Date(dateInput+'T12:00:00'))!==dateInput){status.textContent='Chưa xác nhận ngày bắt đầu hợp lệ.';return;}start=dateInput;
+ await worker.setParameters({tessedit_pageseg_mode:'7'});
+ for(let ri=0;ri<15;ri++){const r=scheduleRows[ri];for(let di=0;di<7;di++){status.textContent=`Đang đọc từng ô: ${ri*7+di+1}/105`;let left=xgrid?xgrid[di+1]:W*(.12+di*.88/7),right=xgrid?xgrid[di+2]:W*(.12+(di+1)*.88/7);let top=rows.length===15?rows[ri].top:H*(r.y-.017),bottom=rows.length===15?rows[ri].bottom:H*(r.y+.017);let c=crop(left+1,top+1,right-left-2,bottom-top-2,Math.max(3,55/(bottom-top)));let result=await worker.recognize(c);let cell=result.data.text.trim();let normalized=plainText(cell).replace(/[^a-z0-9]/g,'');if(!/truong|trugng|trvong|truon[gq]|truo[nm]g/.test(normalized))continue;
+ // Only use special hours attached to the matching employee, not another name.
+ let own=cell.match(/tr[\p{L}]{3,6}\s*(\([^)]*\))?/iu);let time=cellTime(own?own[0]:'',r);let hours=durationHours(time.start,time.end);recognizedWorks.push({date:plusDays(start,di),shift:r.shift,start:time.start,end:time.end,standardHours:hours,actualHours:hours,lateMinutes:0,branch:scheduleBranches[Math.floor(ri/3)],employee:'Trưởng',sourceText:cell});}}
     if(!recognizedWorks.length){status.textContent='Chưa tìm thấy tên Trưởng. Ảnh có thể quá mờ hoặc bố cục khác mẫu. Bạn thử ảnh rõ hơn nhé.';return;}
     status.textContent=`Đã tìm thấy ${recognizedWorks.length} ca có tên Trưởng. Kiểm tra chi nhánh, ngày và giờ trước khi lưu.`;
     out.innerHTML='<table><thead><tr><th>Chọn</th><th>Ngày</th><th>Chi nhánh</th><th>Ca</th><th>Giờ làm</th><th>Giờ công</th></tr></thead><tbody>'+recognizedWorks.map((x,i)=>`<tr><td><input type="checkbox" class="ocr-check" data-index="${i}" checked style="width:auto"></td><td>${dateLabel(x.date)}</td><td>${x.branch}</td><td>${x.shift}</td><td>${x.start}–${x.end}</td><td>${hoursText(x.standardHours)}</td></tr>`).join('')+'</tbody></table>';
     actions.style.display='block';
-  }catch(err){console.error(err);status.textContent='Có lỗi khi đọc ảnh. Hãy thử ảnh rõ nét hơn hoặc tải lại trang.';}
+ }catch(err){console.error(err);status.textContent='Lỗi nhận diện: '+(err.message||err);}finally{if(worker)await worker.terminate().catch(()=>{});button.disabled=false;}
 }
 function importRecognized(){
   const checks=[...document.querySelectorAll('.ocr-check:checked')];
