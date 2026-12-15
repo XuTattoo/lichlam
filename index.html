@@ -31,6 +31,7 @@ img.preview{max-width:100%;max-height:280px;margin-top:15px;border-radius:12px}.
 /* Compact layout */
 body{font-size:14px}header{padding:18px}header h1{font-size:25px}nav{padding:10px}main{max-width:1000px}h2{font-size:20px}.card{padding:15px}.number{font-size:23px}button,.btn{padding:7px 11px;font-size:13px;border-radius:9px}th,td{padding:8px 6px;font-size:13px;line-height:1.35}td small{font-size:11px}.pencil{padding:3px 6px;font-size:12px}td .danger{padding:5px 9px;font-size:12px}.upload{padding:18px}input,select{padding:8px;font-size:13px}@media(max-width:560px){th,td{padding:6px 4px;font-size:12px}td small{font-size:10px}.pencil{padding:2px 4px}td .danger{padding:4px 6px}}
 #ocrResults input,#ocrResults select{font-size:12px;padding:5px;margin:0;width:auto;max-width:100%}#ocrResults td{padding:6px 4px}#ocrResults select{max-width:190px}#ocrResults input[type=time]{width:100px}#ocrResults input[type=date]{width:125px}
+.negative{color:#ff999f}.salary-line{display:flex;justify-content:space-between;gap:12px;align-items:center}.salary-block{margin-top:14px}
 </style>
 </head>
 <body>
@@ -53,10 +54,10 @@ body{font-size:14px}header{padding:18px}header h1{font-size:25px}nav{padding:10p
 <div class="cards">
 <div class="card"><small>Giờ làm trong tháng</small><div class="number" id="monthCurrentHours">0 giờ</div></div>
 <div class="card"><small>Lương trong tháng</small><div class="number" id="money">0đ</div></div>
-<div class="card"><small>Số ngày làm trong tháng</small><div class="number" id="days">0 ngày</div></div>
+<div class="card"><small>Tổng âm trong tháng</small><div class="number negative" id="homeDeduct">0đ</div></div><div class="card"><small>Số ngày làm trong tháng</small><div class="number" id="days">0 ngày</div></div>
 </div>
 <div class="card"><h3>📅 Lịch làm tuần này</h3><p class="muted">Ca sẽ tự ẩn sau 1 giờ kể từ thời điểm kết thúc.</p>
-<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ</th><th></th></tr></thead><tbody id="homeWeekRows"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ</th><th>Lương</th><th>Tiền âm</th></tr></thead><tbody id="homeWeekRows"></tbody></table></div>
 </div>
 <div class="card" style="margin-top:14px"><h3>✨ Galaxy Work</h3><p>Quản lý lịch làm, theo dõi giờ công và tính lương.</p></div>
 </section>
@@ -80,15 +81,16 @@ body{font-size:14px}header{padding:18px}header h1{font-size:25px}nav{padding:10p
 <button onclick="addWork()">＋ Lưu ca làm</button></div>
 </section>
 <section id="week"><h2>📅 Lịch làm hàng tuần</h2><label>Chọn tuần theo ngày</label><input type="date" id="weekDate" onchange="render()">
-<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca làm</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ</th><th>Lương</th><th></th></tr></thead><tbody id="weekRows"></tbody></table></div>
-<div class="card"><p>Tổng giờ: <span class="total" id="weekHours">0</span></p><p>Tổng lương: <span class="total" id="weekMoney">0đ</span></p></div></section>
+<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca làm</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ</th><th>Lương</th><th>Tiền âm</th><th></th></tr></thead><tbody id="weekRows"></tbody></table></div>
+<div class="card"><p>Tổng giờ: <span class="total" id="weekHours">0</span></p><p>Tổng lương: <span class="total" id="weekMoney">0đ</span></p><p>Tổng âm: <span class="negative" id="weekDeduct">0đ</span></p></div></section>
 <section id="month"><h2>🌙 Tổng hợp theo tháng</h2><input type="month" id="monthDate" onchange="render()">
-<div class="cards"><div class="card"><small>Tổng giờ tháng</small><div class="number" id="monthHours">0</div></div><div class="card"><small>Tổng lương tháng</small><div class="number" id="monthMoney">0đ</div></div></div>
-<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca làm</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ</th><th>Lương</th><th></th></tr></thead><tbody id="monthRows"></tbody></table></div></section>
+<div class="cards"><div class="card"><small>Tổng giờ tháng</small><div class="number" id="monthHours">0</div></div><div class="card"><small>Tổng lương tháng</small><div class="number" id="monthMoney">0đ</div></div><div class="card"><small>Tổng âm tháng</small><div class="number negative" id="monthDeduct">0đ</div></div></div>
+<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca làm</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ</th><th>Lương</th><th>Tiền âm</th><th></th></tr></thead><tbody id="monthRows"></tbody></table></div></section>
 <section id="salary"><h2>💰 Bảng tính lương</h2><div class="card">
 <p class="between"><span>☀️ Ca ngày: <strong id="dayRateText">25.500đ</strong>/giờ (06h–22h)</span><button class="pencil" title="Sửa lương ca ngày" onclick="editRate('day')">✏️</button></p>
 <p class="between"><span>🌙 Ca đêm: <strong id="nightRateText">33.150đ</strong>/giờ (22h–06h)</span><button class="pencil" title="Sửa lương ca đêm" onclick="editRate('night')">✏️</button></p>
-<p class="muted">Nhấn bút chì để thay đổi mức lương theo giờ. Mức mới sẽ được lưu trên trình duyệt và áp dụng để tính lại toàn bộ dữ liệu.</p><hr><p>Tổng giờ: <span id="salaryHours" class="total">0</span></p><p>Tổng lương: <span id="salaryMoney" class="total">0đ</span></p></div></section>
+<p class="muted">Nhấn bút chì để thay đổi mức lương theo giờ. Mức mới sẽ được lưu trên trình duyệt và áp dụng để tính lại toàn bộ dữ liệu.</p></div><div class="card salary-block"><h3>💰 Tổng hợp tiền lương</h3><label>Chọn tháng</label><input type="month" id="salaryMonth" onchange="render()"><p class="salary-line">Tổng giờ <span id="salaryHours" class="total">0</span></p><p class="salary-line">Lương <span id="salaryMoney" class="total">0đ</span></p><p class="salary-line">Tổng âm <span id="salaryDeduct" class="negative">0đ</span></p><hr><p class="salary-line">Tổng lương <span id="salaryNet" class="total">0đ</span></p><p class="muted">Tổng lương = Lương − Tổng âm</p></div>
+<div class="card salary-block"><h3>📝 Ghi nhận tiền âm</h3><div class="grid"><div><label>Ngày làm việc</label><input type="date" id="deductDate" onchange="showDeductShifts()"></div><div><label>Ca làm trong ngày</label><select id="deductShift"></select></div><div><label>Số tiền âm (VNĐ)</label><input type="number" id="deductAmount" min="1" step="1" placeholder="Ví dụ: 50000"></div></div><p id="deductHint" class="muted"></p><button onclick="addDeduct()">＋ Lưu tiền âm</button><div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca làm</th><th>Tiền âm</th><th>Thao tác</th></tr></thead><tbody id="deductRows"></tbody></table></div></div></section>
 
 <div class="modal" id="rateModal"><div class="modal-box">
 <h3 id="rateTitle">✏️ Sửa mức lương</h3>
@@ -112,6 +114,7 @@ body{font-size:14px}header{padding:18px}header h1{font-size:25px}nav{padding:10p
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
+let deductions=JSON.parse(localStorage.getItem("galaxyDeductions")||"[]");
 let works=JSON.parse(localStorage.getItem('galaxyWorks')||'[]');
 let dayRate=Number(localStorage.getItem('galaxyDayRate')||25500);
 let nightRate=Number(localStorage.getItem('galaxyNightRate')||33150);
@@ -137,19 +140,19 @@ function isVisible(x){return new Date()<new Date(dateTime(x).getTime()+60*60000)
 function dateLabel(s){let d=new Date(s+'T12:00:00');return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]+' '+s.slice(8)+'/'+s.slice(5,7)}
 function hoursText(n){return num(n).toLocaleString('vi-VN',{maximumFractionDigits:2})+' giờ'}
 function lateText(x){return num(x.lateMinutes)>0?num(x.lateMinutes).toLocaleString('vi-VN')+' phút':'—'}
-function rowHTML(x,showDelete=true){return `<tr><td>${dateLabel(x.date)}</td><td>${x.shift||'Ca làm'}${x.branch?`<br><small class=\"muted\">${x.branch}</small>`:''}</td><td>${x.start}–${x.end}</td><td>${hoursText(x.actualHours??x.hours)} <button class="pencil" title="Chỉnh giờ công" onclick="openEdit(${x.id})">✏️</button></td><td>${lateText(x)}</td><td>${fmt(x.money||0)}</td>${showDelete?`<td><button class="danger" onclick="removeWork(${x.id})">Xóa</button></td>`:''}</tr>`}
+function rowHTML(x,showDelete=true){return `<tr><td>${dateLabel(x.date)}</td><td>${x.shift||'Ca làm'}${x.branch?`<br><small class=\"muted\">${x.branch}</small>`:''}</td><td>${x.start}–${x.end}</td><td>${hoursText(x.actualHours??x.hours)} <button class="pencil" title="Chỉnh giờ công" onclick="openEdit(${x.id})">✏️</button></td><td>${lateText(x)}</td><td>${fmt(x.money||0)}</td><td class="negative">${deductText(shiftDeduct(x))}</td>${showDelete?`<td><button class="danger" onclick="removeWork(${x.id})">Xóa</button></td>`:''}</tr>`}
 function chronological(a,b){return (a.date+a.start).localeCompare(b.date+b.start)||String(a.branch||'').localeCompare(String(b.branch||''),'vi');}
 function sum(arr){return{hours:arr.reduce((s,x)=>s+num(x.actualHours??x.hours),0),money:arr.reduce((s,x)=>s+num(x.money),0)}}
 function render(){works.forEach(x=>setRecordPay(x));save();document.getElementById('dayRateText').textContent=fmt(dayRate);document.getElementById('nightRateText').textContent=fmt(nightRate);let now=new Date(),ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),monthWorks=works.filter(x=>x.date.startsWith(ym)),all=sum(works),monthTotal=sum(monthWorks);
 document.getElementById('currentMonthLabel').textContent=now.getMonth()+1;document.getElementById('hours').textContent=hoursText(all.hours);document.getElementById('monthCurrentHours').textContent=hoursText(monthTotal.hours);document.getElementById('money').textContent=fmt(monthTotal.money);document.getElementById('days').textContent=new Set(monthWorks.map(x=>x.date)).size+' ngày';
-document.getElementById('salaryHours').textContent=hoursText(sum(works).hours);document.getElementById('salaryMoney').textContent=fmt(sum(works).money);
+renderSalary(ym);document.getElementById('homeDeduct').textContent=deductText(deductSum(x=>x.date.startsWith(ym)));
 let d=new Date();let dow=(d.getDay()+6)%7;let monday=new Date(d);monday.setDate(d.getDate()-dow);monday.setHours(0,0,0,0);let sunday=new Date(monday);sunday.setDate(monday.getDate()+7);
 let currentWeek=works.filter(x=>{let v=new Date(x.date+'T12:00:00');return v>=monday&&v<sunday});
 let visibleWeek=currentWeek.filter(isVisible).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-document.getElementById('homeWeekRows').innerHTML=visibleWeek.length?visibleWeek.map(x=>rowHTML(x,false)).join(''):'<tr><td colspan="6" class="empty">Không có ca làm nào đang hiển thị trong tuần này.</td></tr>';
+document.getElementById('homeWeekRows').innerHTML=visibleWeek.length?visibleWeek.map(x=>rowHTML(x,false)).join(''):'<tr><td colspan="7" class="empty">Không có ca làm nào đang hiển thị trong tuần này.</td></tr>';
 let wd=document.getElementById('weekDate').value;let weekly=works.filter(x=>{if(!wd)return false;let dt=new Date(wd+'T12:00:00'),day=(dt.getDay()+6)%7;dt.setDate(dt.getDate()-day);let end=new Date(dt);end.setDate(end.getDate()+7);let v=new Date(x.date+'T12:00:00');return v>=dt&&v<end});
-document.getElementById('weekRows').innerHTML=weekly.length?weekly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="7" class="empty">Chưa có dữ liệu tuần này.</td></tr>';let w=sum(weekly);document.getElementById('weekHours').textContent=hoursText(w.hours);document.getElementById('weekMoney').textContent=fmt(w.money);
-let md=document.getElementById('monthDate').value||ym,monthly=works.filter(x=>x.date.startsWith(md));let m=sum(monthly);document.getElementById('monthHours').textContent=hoursText(m.hours);document.getElementById('monthMoney').textContent=fmt(m.money);document.getElementById('monthRows').innerHTML=monthly.length?monthly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="7" class="empty">Chưa có dữ liệu tháng này.</td></tr>';
+document.getElementById('weekRows').innerHTML=weekly.length?weekly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="8" class="empty">Chưa có dữ liệu tuần này.</td></tr>';let w=sum(weekly);document.getElementById('weekHours').textContent=hoursText(w.hours);document.getElementById('weekMoney').textContent=fmt(w.money);document.getElementById('weekDeduct').textContent=deductText(deductSum(x=>{if(!wd)return false;let d=new Date(wd+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return x.date>=todayISOFrom(d)&&x.date<plusDays(todayISOFrom(d),7)}));
+let md=document.getElementById('monthDate').value||ym,monthly=works.filter(x=>x.date.startsWith(md));let m=sum(monthly);document.getElementById('monthHours').textContent=hoursText(m.hours);document.getElementById('monthMoney').textContent=fmt(m.money);document.getElementById('monthDeduct').textContent=deductText(deductSum(x=>x.date.startsWith(md)));document.getElementById('monthRows').innerHTML=monthly.length?monthly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="8" class="empty">Chưa có dữ liệu tháng này.</td></tr>';
 }
 let editingId=null;
 function openEdit(id){let x=works.find(a=>a.id===id);if(!x)return;editingId=id;document.getElementById('editInfo').textContent=`${x.date} · ${x.shift} · Tiêu chuẩn ${hoursText(x.standardHours)}`;
@@ -251,6 +254,19 @@ function importRecognized(){
  works=next.sort(chronological);save();render();clearOCR();document.getElementById('ocrStatus').textContent='Đã lưu lịch mới thành công.';
 }
 
+
+function deductText(n){return n?'-'+fmt(n):'0đ'}
+function deductSum(filter){return deductions.filter(filter).reduce((a,x)=>a+x.amount,0)}
+function shiftKey(x){return JSON.stringify([x.date,x.shift,x.branch||'',x.start,x.end])}
+function shiftDeduct(x){return deductSum(d=>d.key===shiftKey(x))}
+function shiftLabel(x){return [x.shift,x.branch,x.start+'–'+x.end].filter(Boolean).join(' · ')}
+function showDeductShifts(){const date=document.getElementById('deductDate').value,sel=document.getElementById('deductShift'),old=sel.value;sel.replaceChildren();const matches=works.filter(x=>x.date===date).sort(chronological);for(const x of matches){const o=document.createElement('option');o.value=String(x.id);o.textContent=shiftLabel(x);sel.append(o)}if(matches.some(x=>String(x.id)===old))sel.value=old;document.getElementById('deductHint').textContent=matches.length?'Chọn ca cần ghi tiền âm.':'Ngày này chưa có ca làm.';}
+function saveDeductions(){localStorage.setItem('galaxyDeductions',JSON.stringify(deductions));render()}
+function addDeduct(){const x=works.find(w=>String(w.id)===document.getElementById('deductShift').value&&w.date===document.getElementById('deductDate').value),a=Number(document.getElementById('deductAmount').value);if(!x||!Number.isSafeInteger(a)||a<=0){alert('Chọn ca làm và nhập số tiền nguyên dương.');return}deductions.push({id:Date.now(),date:x.date,key:shiftKey(x),label:shiftLabel(x),amount:a});document.getElementById('deductAmount').value='';saveDeductions()}
+function editDeduct(id){const x=deductions.find(d=>d.id===id);if(!x)return;const v=prompt('Nhập số tiền âm mới (VNĐ)',x.amount);if(v===null)return;const a=Number(v);if(!Number.isSafeInteger(a)||a<=0){alert('Số tiền không hợp lệ.');return}x.amount=a;saveDeductions()}
+function removeDeduct(id){if(confirm('Xóa khoản tiền âm này?')){deductions=deductions.filter(d=>d.id!==id);saveDeductions()}}
+function renderSalary(ym){const month=document.getElementById('salaryMonth'),md=month.value||ym;if(!month.value)month.value=md;const m=sum(works.filter(x=>x.date.startsWith(md))),a=deductSum(x=>x.date.startsWith(md));document.getElementById('salaryHours').textContent=hoursText(m.hours);document.getElementById('salaryMoney').textContent=fmt(m.money);document.getElementById('salaryDeduct').textContent=deductText(a);document.getElementById('salaryNet').textContent=fmt(m.money-a);showDeductShifts();const body=document.getElementById('deductRows');body.replaceChildren();for(const x of deductions.filter(d=>d.date.startsWith(md)).sort((a,b)=>a.date.localeCompare(b.date))){const r=body.insertRow();r.insertCell().textContent=dateLabel(x.date);r.insertCell().textContent=x.label+(works.some(w=>shiftKey(w)===x.key)?'':' (ca đã thay đổi/xóa)');const c=r.insertCell();c.className='negative';c.textContent=deductText(x.amount);const t=r.insertCell();for(const [label,fn] of [['✏️',()=>editDeduct(x.id)],['Xóa',()=>removeDeduct(x.id)]]){const b=document.createElement('button');b.className='pencil';b.textContent=label;b.onclick=fn;t.append(b)}}if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=4;c.textContent='Chưa có khoản tiền âm.'}}
+document.getElementById('deductDate').value=todayISO();
 document.getElementById('weekDate').value=todayISO();document.getElementById('monthDate').value=todayISO().slice(0,7);document.getElementById('date').value=todayISO();render();
 </script>
 </body>
