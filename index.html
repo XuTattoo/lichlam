@@ -27,6 +27,10 @@ img.preview{max-width:100%;max-height:280px;margin-top:15px;border-radius:12px}.
 .modal.show{display:flex}.modal-box{width:min(470px,100%);background:#211a3a;border:1px solid #7652ba;border-radius:18px;padding:20px;max-height:90vh;overflow:auto}
 .modal-box h3{margin-top:0;color:#dfc8ff}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}.secondary{background:#30264b}.danger{background:#642d52;border-color:#a65380}
 @media(max-width:560px){header{padding:20px 10px}main{padding:10px}.card{padding:15px}th,td{padding:9px 6px;font-size:13px}}
+
+/* Compact layout */
+body{font-size:14px}header{padding:18px}header h1{font-size:25px}nav{padding:10px}main{max-width:1000px}h2{font-size:20px}.card{padding:15px}.number{font-size:23px}button,.btn{padding:7px 11px;font-size:13px;border-radius:9px}th,td{padding:8px 6px;font-size:13px;line-height:1.35}td small{font-size:11px}.pencil{padding:3px 6px;font-size:12px}td .danger{padding:5px 9px;font-size:12px}.upload{padding:18px}input,select{padding:8px;font-size:13px}@media(max-width:560px){th,td{padding:6px 4px;font-size:12px}td small{font-size:10px}.pencil{padding:2px 4px}td .danger{padding:4px 6px}}
+#ocrResults input,#ocrResults select{font-size:12px;padding:5px;margin:0;width:auto;max-width:100%}#ocrResults td{padding:6px 4px}#ocrResults select{max-width:190px}#ocrResults input[type=time]{width:100px}#ocrResults input[type=date]{width:125px}
 </style>
 </head>
 <body>
@@ -116,7 +120,7 @@ const fmt=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
 const num=n=>Number(n||0);
 const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function page(id,btn){document.querySelectorAll('main section').forEach(s=>s.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render()}
-document.getElementById('photo').onchange=e=>{const file=e.target.files[0];if(!file)return;const img=document.getElementById('preview');img.src=URL.createObjectURL(file);img.style.display='block'};
+document.getElementById('photo').onchange=e=>{const file=e.target.files[0];if(!file)return;recognizedWorks=[];document.getElementById('ocrResults').innerHTML='';document.getElementById('ocrActions').style.display='none';document.getElementById('ocrStatus').textContent='';const img=document.getElementById('preview');if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.src=URL.createObjectURL(file);img.style.display='block'};
 document.getElementById('shift').onchange=()=>{
   const v=document.getElementById('shift').value;
   const times={'Ca 1':['06:00','14:00'],'Ca 2':['14:00','22:00'],'Ca 3':['22:00','06:00']};
@@ -124,7 +128,7 @@ document.getElementById('shift').onchange=()=>{
   else{document.getElementById('standard').value='';}
 };
 function calculate(start,end){let a=start.split(':').map(Number),b=end.split(':').map(Number);let from=a[0]*60+a[1],to=b[0]*60+b[1];if(to<=from)to+=1440;let day=0,night=0;for(let t=from;t<to;t++){let h=(t%1440)/60;if(h>=6&&h<22)day++;else night++}return{hours:(to-from)/60,day,night}}
-function setRecordPay(x){let c=calculate(x.start,x.end),duration=c.day+c.night,actual=Math.max(0,Math.min(num(x.standardHours),num(x.actualHours??x.standardHours)));let ratio=duration?actual/duration:0;x.dayHours=c.day/60*ratio;x.nightHours=c.night/60*ratio;x.money=x.dayHours*dayRate+x.nightHours*nightRate;x.hours=actual;x.lateMinutes=Math.max(0,(num(x.standardHours)-actual)*60)}
+function setRecordPay(x){let c=calculate(x.start,x.end),duration=c.day+c.night,actual=Math.max(0,Math.min(num(x.standardHours),num(x.actualHours??x.standardHours)));let ratio=duration?actual/duration:0;x.dayHours=c.day*ratio;x.nightHours=c.night*ratio;x.money=x.dayHours*dayRate+x.nightHours*nightRate;x.hours=actual;x.lateMinutes=Math.max(0,(num(x.standardHours)-actual)*60)}
 function addWork(){const date=document.getElementById('date').value,start=document.getElementById('start').value,end=document.getElementById('end').value,standard=num(document.getElementById('standard').value);if(!date||!start||!end||standard<=0){alert('Hãy nhập đầy đủ ngày, giờ và giờ tiêu chuẩn');return}
 let c=calculate(start,end);let x={id:Date.now(),date,shift:document.getElementById('shift').value,type:document.getElementById('type').value,start,end,standardHours:standard,actualHours:standard,lateMinutes:0};setRecordPay(x);works.push(x);save();alert('Đã lưu lịch làm!');render()}
 function save(){localStorage.setItem('galaxyWorks',JSON.stringify(works))}
@@ -134,6 +138,7 @@ function dateLabel(s){let d=new Date(s+'T12:00:00');return ['CN','T2','T3','T4',
 function hoursText(n){return num(n).toLocaleString('vi-VN',{maximumFractionDigits:2})+' giờ'}
 function lateText(x){return num(x.lateMinutes)>0?num(x.lateMinutes).toLocaleString('vi-VN')+' phút':'—'}
 function rowHTML(x,showDelete=true){return `<tr><td>${dateLabel(x.date)}</td><td>${x.shift||'Ca làm'}${x.branch?`<br><small class=\"muted\">${x.branch}</small>`:''}</td><td>${x.start}–${x.end}</td><td>${hoursText(x.actualHours??x.hours)} <button class="pencil" title="Chỉnh giờ công" onclick="openEdit(${x.id})">✏️</button></td><td>${lateText(x)}</td><td>${fmt(x.money||0)}</td>${showDelete?`<td><button class="danger" onclick="removeWork(${x.id})">Xóa</button></td>`:''}</tr>`}
+function chronological(a,b){return (a.date+a.start).localeCompare(b.date+b.start)||String(a.branch||'').localeCompare(String(b.branch||''),'vi');}
 function sum(arr){return{hours:arr.reduce((s,x)=>s+num(x.actualHours??x.hours),0),money:arr.reduce((s,x)=>s+num(x.money),0)}}
 function render(){works.forEach(x=>setRecordPay(x));save();document.getElementById('dayRateText').textContent=fmt(dayRate);document.getElementById('nightRateText').textContent=fmt(nightRate);let now=new Date(),ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),monthWorks=works.filter(x=>x.date.startsWith(ym)),all=sum(works),monthTotal=sum(monthWorks);
 document.getElementById('currentMonthLabel').textContent=now.getMonth()+1;document.getElementById('hours').textContent=hoursText(all.hours);document.getElementById('monthCurrentHours').textContent=hoursText(monthTotal.hours);document.getElementById('money').textContent=fmt(monthTotal.money);document.getElementById('days').textContent=new Set(monthWorks.map(x=>x.date)).size+' ngày';
@@ -143,8 +148,8 @@ let currentWeek=works.filter(x=>{let v=new Date(x.date+'T12:00:00');return v>=mo
 let visibleWeek=currentWeek.filter(isVisible).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
 document.getElementById('homeWeekRows').innerHTML=visibleWeek.length?visibleWeek.map(x=>rowHTML(x,false)).join(''):'<tr><td colspan="6" class="empty">Không có ca làm nào đang hiển thị trong tuần này.</td></tr>';
 let wd=document.getElementById('weekDate').value;let weekly=works.filter(x=>{if(!wd)return false;let dt=new Date(wd+'T12:00:00'),day=(dt.getDay()+6)%7;dt.setDate(dt.getDate()-day);let end=new Date(dt);end.setDate(end.getDate()+7);let v=new Date(x.date+'T12:00:00');return v>=dt&&v<end});
-document.getElementById('weekRows').innerHTML=weekly.length?weekly.map(x=>rowHTML(x)).join(''):'<tr><td colspan="7" class="empty">Chưa có dữ liệu tuần này.</td></tr>';let w=sum(weekly);document.getElementById('weekHours').textContent=hoursText(w.hours);document.getElementById('weekMoney').textContent=fmt(w.money);
-let md=document.getElementById('monthDate').value||ym,monthly=works.filter(x=>x.date.startsWith(md));let m=sum(monthly);document.getElementById('monthHours').textContent=hoursText(m.hours);document.getElementById('monthMoney').textContent=fmt(m.money);document.getElementById('monthRows').innerHTML=monthly.length?monthly.map(x=>rowHTML(x)).join(''):'<tr><td colspan="7" class="empty">Chưa có dữ liệu tháng này.</td></tr>';
+document.getElementById('weekRows').innerHTML=weekly.length?weekly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="7" class="empty">Chưa có dữ liệu tuần này.</td></tr>';let w=sum(weekly);document.getElementById('weekHours').textContent=hoursText(w.hours);document.getElementById('weekMoney').textContent=fmt(w.money);
+let md=document.getElementById('monthDate').value||ym,monthly=works.filter(x=>x.date.startsWith(md));let m=sum(monthly);document.getElementById('monthHours').textContent=hoursText(m.hours);document.getElementById('monthMoney').textContent=fmt(m.money);document.getElementById('monthRows').innerHTML=monthly.length?monthly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="7" class="empty">Chưa có dữ liệu tháng này.</td></tr>';
 }
 let editingId=null;
 function openEdit(id){let x=works.find(a=>a.id===id);if(!x)return;editingId=id;document.getElementById('editInfo').textContent=`${x.date} · ${x.shift} · Tiêu chuẩn ${hoursText(x.standardHours)}`;
@@ -205,7 +210,7 @@ async function recognizeSchedule(){
  const file=document.getElementById('photo').files[0],status=document.getElementById('ocrStatus'),out=document.getElementById('ocrResults'),actions=document.getElementById('ocrActions');
  if(!file){alert('Hãy chọn ảnh lịch làm.');return;}
  if(!window.Tesseract){status.textContent='Không tải được thư viện OCR. Kiểm tra Internet.';return;}
- const button=document.querySelector('button[onclick="recognizeSchedule()"]');button.disabled=true;out.innerHTML='';actions.style.display='none';recognizedWorks=[];let worker;
+ const button=document.querySelector('button[onclick="recognizeSchedule()"]');button.disabled=true;document.getElementById('photo').disabled=true;out.innerHTML='';actions.style.display='none';recognizedWorks=[];let worker;
  try{
  status.textContent='Đang chuẩn bị ảnh và thư viện tiếng Việt...';
  const img=await createImageBitmap(file),canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);const W=canvas.width,H=canvas.height,pixels=ctx.getImageData(0,0,W,H).data;
@@ -220,24 +225,30 @@ async function recognizeSchedule(){
  for(let ri=0;ri<15;ri++){const r=scheduleRows[ri];for(let di=0;di<7;di++){status.textContent=`Đang đọc từng ô: ${ri*7+di+1}/105`;let left=xgrid?xgrid[di+1]:W*(.12+di*.88/7),right=xgrid?xgrid[di+2]:W*(.12+(di+1)*.88/7);let top=rows.length===15?rows[ri].top:H*(r.y-.017),bottom=rows.length===15?rows[ri].bottom:H*(r.y+.017);let c=crop(left+1,top+1,right-left-2,bottom-top-2,Math.max(3,55/(bottom-top)));let result=await worker.recognize(c);let cell=result.data.text.trim();let normalized=plainText(cell).replace(/[^a-z0-9]/g,'');if(!/truong|trugng|trvong|truon[gq]|truo[nm]g/.test(normalized))continue;
  // Only use special hours attached to the matching employee, not another name.
  let own=cell.match(/tr[\p{L}]{3,6}\s*(\([^)]*\))?/iu);let time=cellTime(own?own[0]:'',r);let hours=durationHours(time.start,time.end);recognizedWorks.push({date:plusDays(start,di),shift:r.shift,start:time.start,end:time.end,standardHours:hours,actualHours:hours,lateMinutes:0,branch:scheduleBranches[Math.floor(ri/3)],employee:'Trưởng',sourceText:cell});}}
+    recognizedWorks.sort(chronological);
     if(!recognizedWorks.length){status.textContent='Chưa tìm thấy tên Trưởng. Ảnh có thể quá mờ hoặc bố cục khác mẫu. Bạn thử ảnh rõ hơn nhé.';return;}
     status.textContent=`Đã tìm thấy ${recognizedWorks.length} ca có tên Trưởng. Kiểm tra chi nhánh, ngày và giờ trước khi lưu.`;
-    out.innerHTML='<table><thead><tr><th>Chọn</th><th>Ngày</th><th>Chi nhánh</th><th>Ca</th><th>Giờ làm</th><th>Giờ công</th></tr></thead><tbody>'+recognizedWorks.map((x,i)=>`<tr><td><input type="checkbox" class="ocr-check" data-index="${i}" checked style="width:auto"></td><td>${dateLabel(x.date)}</td><td>${x.branch}</td><td>${x.shift}</td><td>${x.start}–${x.end}</td><td>${hoursText(x.standardHours)}</td></tr>`).join('')+'</tbody></table>';
+    renderRecognized();
     actions.style.display='block';
- }catch(err){console.error(err);status.textContent='Lỗi nhận diện: '+(err.message||err);}finally{if(worker)await worker.terminate().catch(()=>{});button.disabled=false;}
+ }catch(err){console.error(err);status.textContent='Lỗi nhận diện: '+(err.message||err);}finally{if(worker)await worker.terminate().catch(()=>{});button.disabled=false;document.getElementById('photo').disabled=false;}
 }
+function renderRecognized(){
+ const options=(values,current)=>values.map(v=>`<option ${v===current?'selected':''}>${v}</option>`).join('');
+ document.getElementById('ocrResults').innerHTML='<table><thead><tr><th>Chọn</th><th>Ngày</th><th>Chi nhánh</th><th>Ca</th><th>Bắt đầu</th><th>Kết thúc</th><th>Giờ công</th></tr></thead><tbody>'+recognizedWorks.map((x,i)=>`<tr data-index="${i}"><td><input type="checkbox" class="ocr-check" checked></td><td><input type="date" class="ocr-date" value="${x.date}"></td><td><select class="ocr-branch">${options(scheduleBranches,x.branch)}</select></td><td><select class="ocr-shift" onchange="changeOCRShift(this)">${options(['Ca 1','Ca 2','Ca 3','Ca khác'],x.shift)}</select></td><td><input type="time" class="ocr-start" value="${x.start}" oninput="updateOCRHours(this)"></td><td><input type="time" class="ocr-end" value="${x.end}" oninput="updateOCRHours(this)"></td><td class="ocr-hours">${hoursText(x.standardHours)}</td></tr>`).join('')+'</tbody></table>';
+}
+function changeOCRShift(el){const row=el.closest('tr'), times={'Ca 1':['06:00','14:00'],'Ca 2':['14:00','22:00'],'Ca 3':['22:00','06:00']}[el.value];if(times){row.querySelector('.ocr-start').value=times[0];row.querySelector('.ocr-end').value=times[1];}updateOCRHours(el);}
+function updateOCRHours(el){const row=el.closest('tr'),a=row.querySelector('.ocr-start').value,b=row.querySelector('.ocr-end').value;row.querySelector('.ocr-hours').textContent=a&&b&&a!==b?hoursText(durationHours(a,b)):'—';}
+function clearOCR(){recognizedWorks=[];document.getElementById('ocrResults').innerHTML='';document.getElementById('ocrActions').style.display='none';const img=document.getElementById('preview');if(img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.removeAttribute('src');img.style.display='none';document.getElementById('photo').value='';}
 function importRecognized(){
-  const checks=[...document.querySelectorAll('.ocr-check:checked')];
-  if(!checks.length){alert('Bạn chưa chọn ca nào để lưu.');return;}
-  let added=0;
-  checks.forEach(c=>{const x=recognizedWorks[Number(c.dataset.index)];if(!x)return;
-    const duplicate=works.some(w=>w.date===x.date&&w.shift===x.shift&&w.branch===x.branch&&w.start===x.start&&w.end===x.end);
-    if(duplicate)return;
-    const record={id:Date.now()+added,date:x.date,shift:x.shift,start:x.start,end:x.end,standardHours:x.standardHours,actualHours:x.actualHours,lateMinutes:0,branch:x.branch,employee:'Trưởng'};
-    setRecordPay(record);works.push(record);added++;
-  });
-  save();render();document.getElementById('ocrStatus').textContent=`Đã lưu ${added} ca mới${checks.length>added?' (các ca trùng đã được bỏ qua)':''}.`;
-  document.getElementById('ocrActions').style.display='none';
+ const rows=[...document.querySelectorAll('#ocrResults tbody tr')].filter(r=>r.querySelector('.ocr-check').checked);
+ if(!rows.length){alert('Bạn chưa chọn ca nào để lưu.');return;}
+ const incoming=[];
+ for(const row of rows){const val=k=>row.querySelector('.ocr-'+k).value;const date=val('date'),start=val('start'),end=val('end');if(!date||!start||!end||start===end){alert('Vui lòng kiểm tra ngày và giờ làm. Giờ bắt đầu và kết thúc phải khác nhau.');return;}const hours=durationHours(start,end);incoming.push({date,shift:val('shift'),branch:val('branch'),start,end,standardHours:hours,actualHours:hours,lateMinutes:0,employee:'Trưởng'});}
+ const dates=new Set(incoming.map(x=>x.date));const old=works.filter(w=>dates.has(w.date));
+ if(old.length&&!confirm('Đã có '+old.length+' ca trong các ngày '+[...new Set(old.map(w=>w.date))].sort().join(', ')+'. Bạn có muốn xóa toàn bộ ca cũ của các ngày trùng và thay bằng lịch mới không?'))return;
+ const next=works.filter(w=>!dates.has(w.date));let id=Math.max(Date.now(),...works.map(w=>Number(w.id)||0))+1;
+ for(const x of incoming){if(next.some(w=>w.date===x.date&&w.shift===x.shift&&w.branch===x.branch&&w.start===x.start&&w.end===x.end))continue;const record={...x,id:id++};setRecordPay(record);next.push(record);}
+ works=next.sort(chronological);save();render();clearOCR();document.getElementById('ocrStatus').textContent='Đã lưu lịch mới thành công.';
 }
 
 document.getElementById('weekDate').value=todayISO();document.getElementById('monthDate').value=todayISO().slice(0,7);document.getElementById('date').value=todayISO();render();
