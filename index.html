@@ -74,6 +74,21 @@ body{font-size:14px}header{padding:18px}header h1{font-size:25px}nav{padding:10p
 }
 @media(max-width:360px){main{padding:10px}.grid{grid-template-columns:minmax(0,1fr)}.cards{gap:8px}.cards .card{padding:10px}nav{gap:6px;padding:8px}.number{font-size:17px}}
 
+
+/* Mobile: single-column forms, including iOS native date/time controls */
+@media (max-width:700px){
+ :root{color-scheme:dark}
+ .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .grid>div{grid-column:1/-1;min-width:0;width:100%}
+ .grid input,.grid select,#authForm input,.modal-box input,.modal-box select,#weekDate,#monthDate,#salaryMonth{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;height:44px;min-height:44px;margin:0;font-size:16px;padding:8px 12px;border-radius:9px}
+ .grid label{margin:0 0 5px;font-size:13px;line-height:1.35}
+ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-inline-size:0}
+ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
+ #upload .card>button,#upload .upload>button,#ocrActions>button,#salary .salary-block>button{width:100%;min-height:44px;margin-top:6px}
+ #upload .card>.muted{margin:12px 0 8px}
+ .modal-box label{margin-top:10px}
+ #weekDate,#monthDate,#salaryMonth{margin:6px 0 12px}
+}
 </style>
 
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
