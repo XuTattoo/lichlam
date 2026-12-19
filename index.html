@@ -128,7 +128,7 @@ body{font-size:14px}header{padding:18px}header h1{font-size:25px}nav{padding:10p
 <div class="card"><small>Số ngày lễ</small><div class="number" id="homeHolidayDays">0 ngày</div></div>
 </div>
 <div class="card"><h3>📅 Lịch làm tuần này</h3><p class="muted">Ca sẽ tự ẩn sau 1 giờ kể từ thời điểm kết thúc.</p>
-<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ</th><th>Lương</th><th>Tiền âm</th></tr></thead><tbody id="homeWeekRows"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ / về sớm</th><th>Lương</th><th>Tiền âm</th></tr></thead><tbody id="homeWeekRows"></tbody></table></div>
 </div>
 <div class="card" style="margin-top:14px"><h3>✨ Galaxy Work</h3><p>Quản lý lịch làm, theo dõi giờ công và tính lương.</p></div>
 </section>
@@ -152,11 +152,11 @@ body{font-size:14px}header{padding:18px}header h1{font-size:25px}nav{padding:10p
 <button onclick="addWork()">＋ Lưu ca làm</button></div>
 </section>
 <section id="week"><h2>📅 Lịch làm hàng tuần</h2><label>Chọn tuần theo ngày</label><input type="date" id="weekDate" onchange="render()">
-<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca làm</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ</th><th>Lương</th><th>Tiền âm</th><th></th></tr></thead><tbody id="weekRows"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca làm</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ / về sớm</th><th>Lương</th><th>Tiền âm</th><th></th></tr></thead><tbody id="weekRows"></tbody></table></div>
 <div class="card"><p>Tổng giờ: <span class="total" id="weekHours">0</span></p><p>Tổng lương: <span class="total" id="weekMoney">0đ</span></p><p>Tổng âm: <span class="negative" id="weekDeduct">0đ</span></p></div></section>
 <section id="month"><h2>🌙 Tổng hợp theo tháng</h2><select id="monthDate" onchange="render()" aria-label="Chọn tháng"></select>
 <div class="cards"><div class="card"><small>Tổng giờ tháng</small><div class="number" id="monthHours">0</div></div><div class="card"><small>Tổng lương tháng</small><div class="number" id="monthMoney">0đ</div></div><div class="card"><small>Tổng âm tháng</small><div class="number negative" id="monthDeduct">0đ</div></div><div class="card"><small>Tiền dương</small><div class="number" id="monthPositive">0đ</div></div><div class="card"><small>Tăng ca</small><div class="number" id="monthOvertime">0đ</div></div><div class="card"><small>Số ngày lễ</small><div class="number" id="monthHolidayDays">0 ngày</div></div></div>
-<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca làm</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ</th><th>Lương</th><th>Tiền âm</th><th></th></tr></thead><tbody id="monthRows"></tbody></table></div></section>
+<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Ca làm</th><th>Giờ</th><th>Giờ công</th><th>Đi trễ / về sớm</th><th>Lương</th><th>Tiền âm</th><th></th></tr></thead><tbody id="monthRows"></tbody></table></div></section>
 <section id="salary"><h2>💰 Bảng tính lương</h2><div class="card">
 <p class="between"><span>☀️ Ca ngày: <strong id="dayRateText">25.500đ</strong>/giờ (06h–22h)</span><button class="pencil" title="Sửa lương ca ngày" onclick="editRate('day')">✏️</button></p>
 <p class="between"><span>🌙 Ca đêm: <strong id="nightRateText">33.150đ</strong>/giờ (22h–06h)</span><button class="pencil" title="Sửa lương ca đêm" onclick="editRate('night')">✏️</button></p>
@@ -186,14 +186,9 @@ body{font-size:14px}header{padding:18px}header h1{font-size:25px}nav{padding:10p
 
 <div class="modal" id="editModal"><div class="modal-box">
 <h3>✏️ Điều chỉnh giờ công</h3><p class="muted" id="editInfo"></p>
-<label>Chi nhánh</label><select id="editBranch"></select><label>Tình trạng</label><select id="lateMode" onchange="toggleLateMode()"><option value="ontime">Không đi trễ</option><option value="late">Có đi trễ</option></select>
-<div id="ontimeBox"><label>Giờ làm chính thức được ghi nhận</label><input type="number" id="ontimeHours" min="0" max="24" step="0.01"></div>
-<div id="lateBox" style="display:none">
-<label>Nhập thời gian đi trễ (phút)</label><input type="number" id="lateMinutes" min="0" step="0.1">
-<p class="muted" style="text-align:center">hoặc</p>
-<label>Nhập tổng giờ làm thực tế</label><input type="number" id="actualHours" min="0" max="24" step="0.01">
-<p class="muted" id="lateCalculation"></p>
-</div>
+<label>Chi nhánh</label><select id="editBranch"></select><label>Tình trạng</label><select id="lateMode" onchange="toggleLateMode()"><option value="ontime">Làm đủ giờ</option><option value="late">Đi trễ</option><option value="early">Về sớm</option></select>
+<div id="ontimeBox"><label>Giờ làm thực tế (nếu có điều chỉnh)</label><input type="number" id="ontimeHours" min="0" max="24" step="0.01"></div>
+<div id="lateBox" style="display:none"><label id="adjustMinutesLabel">Số phút đi trễ</label><input type="number" id="lateMinutes" min="0" step="0.1"><p class="muted">Giờ công và thời điểm làm thực tế được tự tính theo số phút.</p></div>
 <div class="actions"><button class="secondary" onclick="closeEdit()">Hủy</button><button onclick="saveEdit()">Lưu thay đổi</button></div>
 </div></div>
 <div class="modal" id="settingsModal"><div class="modal-box"><h3>⚙️ Cài đặt tài khoản</h3><div class="settings-buttons"><button onclick="changeProfile()">Sửa tên / mật khẩu</button><button onclick="backupData()">Sao lưu dữ liệu</button><button onclick="$('restoreFile').click()">Khôi phục dữ liệu</button></div><input type="file" id="restoreFile" accept=".json" hidden onchange="restoreData(this)"><p class="muted">Firebase tự đồng bộ dữ liệu. Sao lưu chỉ dùng để giữ bản dự phòng riêng.</p><div class="actions"><button onclick="$('settingsModal').classList.remove('show')">Đóng</button></div></div></div>
@@ -230,7 +225,26 @@ document.getElementById('shift').onchange=()=>{
   else{document.getElementById('standard').value='';}
 };
 function calculate(start,end){let a=start.split(':').map(Number),b=end.split(':').map(Number);let from=a[0]*60+a[1],to=b[0]*60+b[1];if(to<=from)to+=1440;let day=0,night=0;for(let t=from;t<to;t++){let h=(t%1440)/60;if(h>=6&&h<22)day++;else night++}return{hours:(to-from)/60,day,night}}
-function setRecordPay(x){let c=calculate(x.start,x.end),duration=c.day+c.night,actual=Math.max(0,Math.min(num(x.standardHours),num(x.actualHours??x.standardHours)));let ratio=duration?actual/duration:0;x.dayHours=c.day*ratio;x.nightHours=c.night*ratio;x.money=x.dayHours*dayRate+x.nightHours*nightRate;x.hours=actual;x.lateMinutes=Math.max(0,(num(x.standardHours)-actual)*60)}
+function setRecordPay(x){
+ const c=calculate(x.start,x.end),duration=c.hours;
+ const actual=Math.max(0,Math.min(duration,num(x.actualHours??x.standardHours??duration)));
+ const startParts=String(x.start).split(':').map(Number),endParts=String(x.end).split(':').map(Number);
+ const startMinute=startParts[0]*60+startParts[1];let endMinute=endParts[0]*60+endParts[1];if(endMinute<=startMinute)endMinute+=1440;
+ const late=Math.max(0,Math.min(duration*60,num(x.lateMinutes)));
+ const early=Math.max(0,Math.min(duration*60,num(x.earlyMinutes)));
+ let workedStart=startMinute+late,workedEnd=endMinute-early;
+ // Khi chỉ nhập tổng giờ thực tế mà không chọn đi trễ/về sớm, mặc định giờ bị giảm nằm ở cuối ca.
+ if(late===0&&early===0&&actual<duration)workedEnd=Math.min(endMinute,workedStart+actual*60);
+ workedEnd=Math.min(workedEnd,workedStart+actual*60);
+ let dayMinutes=0,nightMinutes=0;
+ for(let minute=workedStart;minute<workedEnd;minute++){
+  const clock=((minute%1440)+1440)%1440,hour=clock/60;
+  if(hour>=6&&hour<22)dayMinutes++;else nightMinutes++;
+ }
+ x.dayHours=dayMinutes/60;x.nightHours=nightMinutes/60;
+ x.money=x.dayHours*dayRate+x.nightHours*nightRate;
+ x.hours=(workedEnd-workedStart)/60;
+}
 function addWork(){const date=document.getElementById('date').value,start=document.getElementById('start').value,end=document.getElementById('end').value,standard=num(document.getElementById('standard').value);if(!date||!start||!end||standard<=0){alert('Hãy nhập đầy đủ ngày, giờ và giờ tiêu chuẩn');return}
 let c=calculate(start,end);let x={id:Date.now(),date,shift:document.getElementById('shift').value,type:document.getElementById('type').value,branch:$('manualBranch').value,start,end,standardHours:standard,actualHours:standard,lateMinutes:0};setRecordPay(x);works.push(x);save();alert('Đã lưu lịch làm!');render()}
 function save(){store.setItem('galaxyWorks',JSON.stringify(works))}
@@ -238,31 +252,29 @@ function dateTime(x){let [y,m,d]=x.date.split('-').map(Number),[h,mi]=x.end.spli
 function isVisible(x){return new Date()<new Date(dateTime(x).getTime()+60*60000)}
 function dateLabel(s){let d=new Date(s+'T12:00:00');return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]+' '+s.slice(8)+'/'+s.slice(5,7)}
 function hoursText(n){return num(n).toLocaleString('vi-VN',{maximumFractionDigits:2})+' giờ'}
-function lateText(x){return num(x.lateMinutes)>0?num(x.lateMinutes).toLocaleString('vi-VN')+' phút':'—'}
+function lateText(x){if(num(x.lateMinutes)>0)return 'Trễ '+num(x.lateMinutes).toLocaleString('vi-VN')+' phút';if(num(x.earlyMinutes)>0)return 'Về sớm '+num(x.earlyMinutes).toLocaleString('vi-VN')+' phút';return '—'}
 function rowHTML(x,showDelete=true){return `<tr><td>${dateLabel(x.date)}</td><td>${x.shift||'Ca làm'}${x.branch?`<br><small class=\"muted\">${x.branch}</small>`:''}</td><td>${x.start}–${x.end}</td><td>${hoursText(x.actualHours??x.hours)} <button class="pencil" title="Chỉnh giờ công" onclick="openEdit(${x.id})">✏️</button></td><td>${lateText(x)}</td><td>${fmt(x.money||0)}</td><td class="negative">${deductText(shiftDeduct(x))}</td>${showDelete?`<td><button class="danger" onclick="removeWork(${x.id})">Xóa</button></td>`:''}</tr>`}
 function chronological(a,b){return (a.date+a.start).localeCompare(b.date+b.start)||String(a.branch||'').localeCompare(String(b.branch||''),'vi');}
 function sum(arr){return{hours:arr.reduce((s,x)=>s+num(x.actualHours??x.hours),0),money:arr.reduce((s,x)=>s+num(x.money),0)}}
 function render(){works.forEach(x=>setRecordPay(x));document.getElementById('dayRateText').textContent=fmt(dayRate);document.getElementById('nightRateText').textContent=fmt(nightRate);let now=new Date(),ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),monthWorks=works.filter(x=>x.date.startsWith(ym)),all=sum(works),monthTotal=sum(monthWorks);
-document.getElementById('currentMonthLabel').textContent=now.getMonth()+1;document.getElementById('hours').textContent=hoursText(all.hours);document.getElementById('monthCurrentHours').textContent=hoursText(monthTotal.hours);document.getElementById('money').textContent=fmt(monthTotal.money);document.getElementById('days').textContent=new Set(monthWorks.map(x=>x.date)).size+' ngày';
+document.getElementById('currentMonthLabel').textContent=now.getMonth()+1;document.getElementById('hours').textContent=hoursText(all.hours+totalOvertimeHours(()=>true));document.getElementById('monthCurrentHours').textContent=hoursText(monthTotal.hours+totalOvertimeHours(x=>x.date.startsWith(ym)));document.getElementById('money').textContent=fmt(monthTotal.money);document.getElementById('days').textContent=new Set(monthWorks.map(x=>x.date)).size+' ngày';
 renderSalary(ym);renderReportAdjustments(document.getElementById('reportMonth').value||ym);document.getElementById('homeDeduct').textContent=deductText(deductSum(x=>x.date.startsWith(ym)));
 let d=new Date();let dow=(d.getDay()+6)%7;let monday=new Date(d);monday.setDate(d.getDate()-dow);monday.setHours(0,0,0,0);let sunday=new Date(monday);sunday.setDate(monday.getDate()+7);
 let currentWeek=works.filter(x=>{let v=new Date(x.date+'T12:00:00');return v>=monday&&v<sunday});
 let visibleWeek=currentWeek.filter(isVisible).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
 document.getElementById('homeWeekRows').innerHTML=visibleWeek.length?visibleWeek.map(x=>rowHTML(x,false)).join(''):'<tr><td colspan="7" class="empty">Không có ca làm nào đang hiển thị trong tuần này.</td></tr>';
 let wd=document.getElementById('weekDate').value;let weekly=works.filter(x=>{if(!wd)return false;let dt=new Date(wd+'T12:00:00'),day=(dt.getDay()+6)%7;dt.setDate(dt.getDate()-day);let end=new Date(dt);end.setDate(end.getDate()+7);let v=new Date(x.date+'T12:00:00');return v>=dt&&v<end});
-document.getElementById('weekRows').innerHTML=weekly.length?weekly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="8" class="empty">Chưa có dữ liệu tuần này.</td></tr>';let w=sum(weekly);document.getElementById('weekHours').textContent=hoursText(w.hours);document.getElementById('weekMoney').textContent=fmt(w.money);document.getElementById('weekDeduct').textContent=deductText(deductSum(x=>{if(!wd)return false;let d=new Date(wd+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return x.date>=todayISOFrom(d)&&x.date<plusDays(todayISOFrom(d),7)}));
-let md=document.getElementById('monthDate').value||ym,monthly=works.filter(x=>x.date.startsWith(md));let m=sum(monthly);document.getElementById('monthHours').textContent=hoursText(m.hours);document.getElementById('monthMoney').textContent=fmt(m.money);document.getElementById('monthDeduct').textContent=deductText(deductSum(x=>x.date.startsWith(md)));document.getElementById('monthRows').innerHTML=monthly.length?monthly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="8" class="empty">Chưa có dữ liệu tháng này.</td></tr>';
+document.getElementById('weekRows').innerHTML=weekly.length?weekly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="8" class="empty">Chưa có dữ liệu tuần này.</td></tr>';let w=sum(weekly);document.getElementById('weekHours').textContent=hoursText(w.hours+totalOvertimeHours(x=>{if(!wd)return false;let d=new Date(wd+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return x.date>=todayISOFrom(d)&&x.date<plusDays(todayISOFrom(d),7)}));document.getElementById('weekMoney').textContent=fmt(w.money);document.getElementById('weekDeduct').textContent=deductText(deductSum(x=>{if(!wd)return false;let d=new Date(wd+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return x.date>=todayISOFrom(d)&&x.date<plusDays(todayISOFrom(d),7)}));
+let md=document.getElementById('monthDate').value||ym,monthly=works.filter(x=>x.date.startsWith(md));let m=sum(monthly);document.getElementById('monthHours').textContent=hoursText(m.hours+totalOvertimeHours(x=>x.date.startsWith(md)));document.getElementById('monthMoney').textContent=fmt(m.money);document.getElementById('monthDeduct').textContent=deductText(deductSum(x=>x.date.startsWith(md)));document.getElementById('monthRows').innerHTML=monthly.length?monthly.sort(chronological).map(x=>rowHTML(x)).join(''):'<tr><td colspan="8" class="empty">Chưa có dữ liệu tháng này.</td></tr>';
 renderExtraReports(ym,md);renderOvertime();renderHolidays();
 }
 let editingId=null;
 function openEdit(id){let x=works.find(a=>a.id===id);if(!x)return;editingId=id;fillBranches($('editBranch'),x.branch);document.getElementById('editInfo').textContent=`${x.date} · ${x.shift} · Tiêu chuẩn ${hoursText(x.standardHours)}`;
-let late=num(x.lateMinutes)>0;document.getElementById('lateMode').value=late?'late':'ontime';document.getElementById('ontimeHours').value=x.actualHours??x.standardHours;document.getElementById('lateMinutes').value=x.lateMinutes||0;document.getElementById('actualHours').value=x.actualHours??x.standardHours;toggleLateMode();document.getElementById('editModal').classList.add('show')}
-function toggleLateMode(){let late=document.getElementById('lateMode').value==='late';document.getElementById('ontimeBox').style.display=late?'none':'block';document.getElementById('lateBox').style.display=late?'block':'none';updateLateFromHours()}
-function updateLateFromHours(){let x=works.find(a=>a.id===editingId);if(!x)return;let actual=num(document.getElementById('actualHours').value),late=Math.max(0,(num(x.standardHours)-actual)*60);document.getElementById('lateCalculation').textContent=`Thời gian đi trễ tự tính: ${late.toLocaleString('vi-VN',{maximumFractionDigits:1})} phút`}
-document.getElementById('actualHours').addEventListener('input',()=>{let x=works.find(a=>a.id===editingId);if(!x)return;let actual=num(document.getElementById('actualHours').value),late=Math.max(0,(num(x.standardHours)-actual)*60);document.getElementById('lateMinutes').value=late.toFixed(1);updateLateFromHours()});
-document.getElementById('lateMinutes').addEventListener('input',()=>{let x=works.find(a=>a.id===editingId);if(!x)return;let actual=Math.max(0,num(x.standardHours)-num(document.getElementById('lateMinutes').value)/60);document.getElementById('actualHours').value=actual.toFixed(2);updateLateFromHours()});
+ let mode=num(x.lateMinutes)>0?'late':num(x.earlyMinutes)>0?'early':'ontime';document.getElementById('lateMode').value=mode;document.getElementById('ontimeHours').value=x.actualHours??x.standardHours;document.getElementById('lateMinutes').value=mode==='late'?x.lateMinutes||0:mode==='early'?x.earlyMinutes||0:0;toggleLateMode();document.getElementById('editModal').classList.add('show')}
+function toggleLateMode(){let mode=document.getElementById('lateMode').value,adjust=mode!=='ontime';document.getElementById('ontimeBox').style.display=adjust?'none':'block';document.getElementById('lateBox').style.display=adjust?'block':'none';document.getElementById('adjustMinutesLabel').textContent=mode==='late'?'Số phút đi trễ':'Số phút về sớm'}
+
 function closeEdit(){document.getElementById('editModal').classList.remove('show');editingId=null}
-function saveEdit(){let x=works.find(a=>a.id===editingId);if(!x)return;const oldKey=shiftKey(x);x.branch=$('editBranch').value;for(const d of deductions){if(d.key===oldKey){d.key=shiftKey(x);d.label=shiftLabel(x)}}store.setItem('galaxyDeductions',JSON.stringify(deductions));let late=document.getElementById('lateMode').value==='late';if(late){x.lateMinutes=Math.max(0,num(document.getElementById('lateMinutes').value));x.actualHours=Math.max(0,num(x.standardHours)-x.lateMinutes/60)}else{x.actualHours=Math.max(0,num(document.getElementById('ontimeHours').value));x.lateMinutes=0}setRecordPay(x);save();closeEdit();render()}
+function saveEdit(){let x=works.find(a=>a.id===editingId);if(!x)return;const oldKey=shiftKey(x);x.branch=$('editBranch').value;for(const d of deductions){if(d.key===oldKey){d.key=shiftKey(x);d.label=shiftLabel(x)}}store.setItem('galaxyDeductions',JSON.stringify(deductions));const mode=$('lateMode').value,mins=Math.max(0,num($('lateMinutes').value));x.lateMinutes=mode==='late'?mins:0;x.earlyMinutes=mode==='early'?mins:0;x.actualHours=mode==='ontime'?Math.max(0,num($('ontimeHours').value)):Math.max(0,num(x.standardHours)-mins/60);setRecordPay(x);save();closeEdit();render()}
 function removeWork(id){if(!confirm('Bạn có chắc muốn xóa ca làm này?'))return;works=works.filter(x=>x.id!==id);save();render()}
 function editRate(type){
  editingRateType=type;
@@ -375,7 +387,7 @@ function renderReportAdjustments(md){
  if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=5;c.textContent='Chưa có báo cáo Excel trong tháng này.'}
 }
 function removeReportAdjustment(id){if(confirm('Xóa dữ liệu báo cáo này?')){reportAdjustments=reportAdjustments.filter(x=>x.id!==id);saveReportAdjustments()}}
-function renderSalary(ym){const month=document.getElementById('salaryMonth'),md=month.value||ym;if(!month.value)month.value=md;const m=sum(works.filter(x=>x.date.startsWith(md))),manual=deductSum(x=>x.date.startsWith(md)),reportNeg=reportAdjustments.filter(x=>x.date.startsWith(md)&&x.amount<0).reduce((s,x)=>s+Math.abs(x.amount),0),a=manual+reportNeg,ot=totalOvertime(md),hol=totalHoliday(md);document.getElementById('salaryHours').textContent=hoursText(m.hours);document.getElementById('salaryMoney').textContent=fmt(m.money);document.getElementById('salaryDeduct').textContent=deductText(a);document.getElementById('salaryOvertime').textContent=fmt(ot);document.getElementById('salaryHoliday').textContent=fmt(hol);document.getElementById('salaryNet').textContent=fmt(m.money-a+ot+hol);showDeductShifts();const body=document.getElementById('deductRows');body.replaceChildren();for(const x of deductions.filter(d=>d.date.startsWith(md)).sort((a,b)=>a.date.localeCompare(b.date))){const r=body.insertRow();r.insertCell().textContent=dateLabel(x.date);r.insertCell().textContent=x.label+(works.some(w=>shiftKey(w)===x.key)?'':' (ca đã thay đổi/xóa)');const c=r.insertCell();c.className='negative';c.textContent=deductText(x.amount);const t=r.insertCell();for(const [label,fn] of [['✏️',()=>editDeduct(x.id)],['Xóa',()=>removeDeduct(x.id)]]){const b=document.createElement('button');b.className='pencil';b.textContent=label;b.onclick=fn;t.append(b)}}if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=4;c.textContent='Chưa có khoản tiền âm.'}}
+function renderSalary(ym){const month=document.getElementById('salaryMonth'),md=month.value||ym;if(!month.value)month.value=md;const m=sum(works.filter(x=>x.date.startsWith(md))),manual=deductSum(x=>x.date.startsWith(md)),reportNeg=reportAdjustments.filter(x=>x.date.startsWith(md)&&x.amount<0).reduce((s,x)=>s+Math.abs(x.amount),0),a=manual+reportNeg,ot=totalOvertime(md),hol=totalHoliday(md);document.getElementById('salaryHours').textContent=hoursText(m.hours+totalOvertimeHours(x=>x.date.startsWith(md)));document.getElementById('salaryMoney').textContent=fmt(m.money);document.getElementById('salaryDeduct').textContent=deductText(a);document.getElementById('salaryOvertime').textContent=fmt(ot);document.getElementById('salaryHoliday').textContent=fmt(hol);document.getElementById('salaryNet').textContent=fmt(m.money-a+ot+hol);showDeductShifts();const body=document.getElementById('deductRows');body.replaceChildren();for(const x of deductions.filter(d=>d.date.startsWith(md)).sort((a,b)=>a.date.localeCompare(b.date))){const r=body.insertRow();r.insertCell().textContent=dateLabel(x.date);r.insertCell().textContent=x.label+(works.some(w=>shiftKey(w)===x.key)?'':' (ca đã thay đổi/xóa)');const c=r.insertCell();c.className='negative';c.textContent=deductText(x.amount);const t=r.insertCell();for(const [label,fn] of [['✏️',()=>editDeduct(x.id)],['Xóa',()=>removeDeduct(x.id)]]){const b=document.createElement('button');b.className='pencil';b.textContent=label;b.onclick=fn;t.append(b)}}if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=4;c.textContent='Chưa có khoản tiền âm.'}}
 function reportDateFromName(name){const base=name.replace(/\.[^.]+$/,'');const m=base.match(/(?:^|[^0-9])(\d{1,2})[._-](\d{1,2})(?:[._-](20\d{2}))?(?=$|[^0-9])/);if(!m)throw Error('Không tìm thấy ngày.tháng trong tên file');const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]||new Date().getFullYear());const d=new Date(year,month-1,day);if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)throw Error('Ngày trong tên file không hợp lệ');return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`}
 function parseReportAmount(value){if(typeof value==='number'&&Number.isFinite(value))return Math.round(value);let t=String(value??'').trim();if(!t)throw Error('Ô C67 đang trống');const negative=/^\s*\(.*\)\s*$/.test(t);t=t.replace(/[()\s₫đ]/gi,'').replace(/,/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(/[^0-9.+-]/g,'');const n=Number(t);if(!Number.isFinite(n))throw Error('Không đọc được số tiền tại C67');return Math.round(negative?-Math.abs(n):n)}
 async function importReports(){const input=$('reportFiles'),files=[...input.files];if(!files.length){alert('Hãy chọn file Excel trước.');return}if(!window.XLSX){$('reportStatus').textContent='Không tải được thư viện đọc Excel. Kiểm tra Internet.';return}const btn=$('importReportBtn');btn.disabled=true;let added=0,errors=[];try{for(const file of files){try{const date=reportDateFromName(file.name),buffer=await file.arrayBuffer(),wb=XLSX.read(buffer,{type:'array',cellDates:false}),ws=wb.Sheets[wb.SheetNames[0]];if(!ws)throw Error('Không tìm thấy trang tính');const cell=ws['C67'];if(!cell)throw Error('Không tìm thấy ô C67');const amount=parseReportAmount(cell.v!==undefined?cell.v:cell.w);if(reportAdjustments.some(x=>x.fileName===file.name&&x.date===date&&x.amount===amount))continue;reportAdjustments.push({id:Date.now()+added,date,fileName:file.name,amount});added++}catch(e){errors.push(file.name+': '+e.message)}}store.setItem('galaxyReportAdjustments',JSON.stringify(reportAdjustments));render();$('reportStatus').textContent=`Đã nhập ${added} báo cáo.${errors.length?' Không nhập được: '+errors.join(' | '):''}`;input.value=''}finally{btn.disabled=false}}
@@ -383,16 +395,33 @@ async function importReports(){const input=$('reportFiles'),files=[...input.file
 function saveOvertimes(){store.setItem('galaxyOvertimes',JSON.stringify(overtimes));render()}
 function saveHolidays(){store.setItem('galaxyHolidays',JSON.stringify(holidays));render()}
 function totalOvertime(md){return overtimes.filter(x=>x.date.startsWith(md)).reduce((s,x)=>s+num(x.money),0)}
+function totalOvertimeHours(filter){return overtimes.filter(filter).reduce((s,x)=>s+num(x.hours),0)}
+function holidayWorkInterval(w){
+ const toMinutes=t=>{const p=String(t).split(':').map(Number);return p[0]*60+p[1]};
+ const start=toMinutes(w.start);let end=toMinutes(w.end);if(end<=start)end+=1440;
+ const duration=end-start,actual=Math.max(0,Math.min(duration,num(w.actualHours??w.standardHours??duration/60)*60));
+ // Đi trễ thì bỏ phần phút đầu ca; nếu giờ công được chỉnh thủ công mà không có đi trễ thì tính từ đầu ca.
+ const late=Math.max(0,Math.min(duration,num(w.lateMinutes))),early=Math.max(0,Math.min(duration,num(w.earlyMinutes)));
+ const workedStart=start+late;let workedEnd=end-early;
+ if(late===0&&early===0&&actual<duration)workedEnd=Math.min(end,workedStart+actual);
+ workedEnd=Math.min(workedEnd,workedStart+actual);
+ return {start,end,workedStart,workedEnd};
+}
+function holidayIntervalLabel(x){
+ const w=works.find(a=>String(a.id)===String(x.workId));if(!w||!w.start||!w.end)return x.shift||'';
+ const q=holidayWorkInterval(w),dayOffset=Math.round((new Date(x.date+'T12:00:00')-new Date(w.date+'T12:00:00'))/86400000),from=dayOffset*1440,to=from+1440,a=Math.max(q.workedStart,from),b=Math.min(q.workedEnd,to);
+ if(b<=a)return 'Không có giờ làm trong ngày lễ';
+ const clock=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+ return clock(a)+'–'+clock(b);
+}
 function holidayBasePay(x,holidayDate){
  const w=works.find(a=>String(a.id)===String(x.workId));
  if(!w||!w.start||!w.end)return num(x.basePay);
- const toMinutes=t=>{const p=t.split(':').map(Number);return p[0]*60+p[1]};
- const start=toMinutes(w.start);let end=toMinutes(w.end);if(end<=start)end+=1440;
+ const q=holidayWorkInterval(w);
  const dayOffset=Math.round((new Date(holidayDate+'T12:00:00')-new Date(w.date+'T12:00:00'))/86400000);
- const from=dayOffset*1440,to=from+1440,overlapStart=Math.max(start,from),overlapEnd=Math.min(end,to);
+ const from=dayOffset*1440,to=from+1440,overlapStart=Math.max(q.workedStart,from),overlapEnd=Math.min(q.workedEnd,to);
  if(overlapEnd<=overlapStart)return 0;
- const duration=end-start,actual=Math.max(0,Math.min(num(w.standardHours),num(w.actualHours??w.standardHours))),ratio=duration?actual/duration:0;
- let pay=0;for(let minute=overlapStart;minute<overlapEnd;minute++){const clock=((minute%1440)+1440)%1440,hour=clock/60;pay+=(hour>=6&&hour<22?dayRate:nightRate)*ratio/60;}
+ let pay=0;for(let minute=overlapStart;minute<overlapEnd;minute++){const clock=((minute%1440)+1440)%1440,hour=clock/60;pay+=(hour>=6&&hour<22?dayRate:nightRate)/60;}
  return pay;
 }
 function holidayPremium(x){const base=holidayBasePay(x,x.date);return base>0?base*(num(x.multiplier)-1):num(x.premium)}
@@ -406,7 +435,7 @@ overtimes.push({id:Date.now(),date,workId:x.id,shift:shiftLabel(x),method:label,
 function renderOvertime(){if(!$('otRows'))return;const md=$('otMonth').value||todayISO().slice(0,7),list=overtimes.filter(x=>x.date.startsWith(md)).sort((a,b)=>a.date.localeCompare(b.date));$('otMonthTotal').textContent=fmt(list.reduce((s,x)=>s+x.money,0));const body=$('otRows');body.replaceChildren();for(const x of list){const r=body.insertRow();[dateLabel(x.date),x.shift,x.method,hoursText(x.hours),fmt(x.money)].forEach(v=>r.insertCell().textContent=v);const c=r.insertCell(),b=document.createElement('button');b.className='danger';b.textContent='Xóa';b.onclick=()=>{if(confirm('Xóa bản ghi tăng ca?')){overtimes=overtimes.filter(a=>a.id!==x.id);saveOvertimes()}};c.append(b)}if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=6;c.textContent='Chưa có tăng ca trong tháng.'}showOTShifts()}
 function showHolidayShifts(){const date=$('holidayDate').value,sel=$('holidayShift'),old=sel.value;sel.replaceChildren();works.filter(x=>x.date===date).sort(chronological).forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=shiftLabel(x);sel.append(o)});if([...sel.options].some(o=>o.value===old))sel.value=old;$('holidayHint').textContent=sel.options.length?'Chọn ca làm và hệ số ngày lễ.':'Ngày này chưa có ca làm trong lịch.'}
 function addHoliday(){const x=works.find(w=>String(w.id)===$('holidayShift').value),date=$('holidayDate').value,mult=Number($('holidayMultiplier').value);if(!x||!date){alert('Chọn ngày lễ và ca làm có trong lịch.');return}if(holidays.some(h=>String(h.workId)===String(x.id))){alert('Ca này đã được ghi nhận ngày lễ.');return}const basePay=holidayBasePay({workId:x.id},date);if(basePay<=0){alert('Ca làm không có giờ giao với ngày lễ đã chọn.');return}const premium=basePay*(mult-1);holidays.push({id:Date.now(),date,workId:x.id,shift:shiftLabel(x),multiplier:mult,basePay,premium});saveHolidays()}
-function renderHolidays(){if(!$('holidayRows'))return;const md=$('holidayMonth').value||todayISO().slice(0,7),list=holidays.filter(x=>x.date.startsWith(md)).sort((a,b)=>a.date.localeCompare(b.date));$('holidayMonthTotal').textContent=fmt(list.reduce((s,x)=>s+holidayPremium(x),0));const body=$('holidayRows');body.replaceChildren();for(const x of list){const r=body.insertRow();[dateLabel(x.date),x.shift,'×'+x.multiplier,fmt(holidayPremium(x))].forEach(v=>r.insertCell().textContent=v);const c=r.insertCell(),b=document.createElement('button');b.className='danger';b.textContent='Xóa';b.onclick=()=>{if(confirm('Xóa bản ghi ngày lễ?')){holidays=holidays.filter(a=>a.id!==x.id);saveHolidays()}};c.append(b)}if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=5;c.textContent='Chưa có ngày lễ trong tháng.'}showHolidayShifts()}
+function renderHolidays(){if(!$('holidayRows'))return;const md=$('holidayMonth').value||todayISO().slice(0,7),list=holidays.filter(x=>x.date.startsWith(md)).sort((a,b)=>a.date.localeCompare(b.date));$('holidayMonthTotal').textContent=fmt(list.reduce((s,x)=>s+holidayPremium(x),0));const body=$('holidayRows');body.replaceChildren();for(const x of list){const r=body.insertRow();[dateLabel(x.date),holidayIntervalLabel(x),'×'+x.multiplier,fmt(holidayPremium(x))].forEach(v=>r.insertCell().textContent=v);const c=r.insertCell(),b=document.createElement('button');b.className='danger';b.textContent='Xóa';b.onclick=()=>{if(confirm('Xóa bản ghi ngày lễ?')){holidays=holidays.filter(a=>a.id!==x.id);saveHolidays()}};c.append(b)}if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=5;c.textContent='Chưa có ngày lễ trong tháng.'}showHolidayShifts()}
 function renderExtraReports(current,selected){const pos=reportAdjustments.filter(x=>x.date.startsWith(current)&&x.amount>0).reduce((s,x)=>s+x.amount,0);$('homePositive').textContent=fmt(pos);$('homeOvertime').textContent=fmt(totalOvertime(current));$('homeHolidayDays').textContent=new Set(holidays.filter(x=>x.date.startsWith(current)).map(x=>x.date)).size+' ngày';$('monthPositive').textContent=fmt(reportAdjustments.filter(x=>x.date.startsWith(selected)&&x.amount>0).reduce((s,x)=>s+x.amount,0));$('monthOvertime').textContent=fmt(totalOvertime(selected));$('monthHolidayDays').textContent=new Set(holidays.filter(x=>x.date.startsWith(selected)).map(x=>x.date)).size+' ngày'}
 
 function fillBranches(sel,current){sel.replaceChildren();for(const b of [...new Set(['',...scheduleBranches,...(current?[current]:[])])]){const o=document.createElement('option');o.value=b;o.textContent=b||'Chưa chọn chi nhánh';sel.append(o)}sel.value=current||'';}
